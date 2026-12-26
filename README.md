@@ -1,48 +1,31 @@
 # Medical Scheduling API
 
-> **Status: em construção** — definição técnica e roadmap. O código será publicado incrementalmente; nada aqui é apresentado como sistema já entregue.
+> **Em construção / In progress** — definição técnica e roadmap; código será publicado incrementalmente. / Technical definition and roadmap; code will be published incrementally.
 
-API de agendamento de consultas médicas com controle de horários, prevenção de conflitos e autenticação com papéis (paciente, médico e administração).
+**PT** — API de agendamento de consultas com prevenção de conflitos, agenda recorrente e autenticação por papéis.
+**EN** — Medical appointment scheduling API with conflict prevention, recurring schedules and role-based authentication.
 
-## Problema
+Java 21 · Spring Boot · PostgreSQL · Flyway · JUnit/Testcontainers · Docker · OpenAPI
 
-Agendamento parece simples até aparecerem os casos reais: dois pacientes tentando o mesmo horário ao mesmo tempo, cancelamento liberando vaga, médico com agenda recorrente e exceções, e paciente que não pode ver dados de outro paciente. O projeto concentra-se nessas regras.
+## Problema · Problem
 
-## Arquitetura planejada
+**PT** — Dois pacientes disputando o mesmo horário, cancelamento liberando vaga, agenda recorrente com exceções e privacidade entre pacientes: são essas regras que o projeto concentra.
+**EN** — Two patients racing for the same slot, cancellations freeing time, recurring schedules with exceptions, and privacy between patients: those rules are the focus.
 
-- **API REST** com Spring Boot: especialidades, médicos, agendas, consultas e cancelamentos
-- **Prevenção de conflito** garantida no banco (constraint de unicidade por médico + horário), não só na aplicação
-- **Autenticação JWT** com autorização por papel e por dono do recurso
-- **Agenda recorrente** com exceções (feriados, folgas) modeladas explicitamente
-- **Notificações** de confirmação e lembrete como eventos internos desacoplados da requisição
+## Arquitetura planejada · Planned architecture
 
-## Stack
-
-| Camada | Tecnologia |
-|---|---|
-| Linguagem | Java 21 |
-| Framework | Spring Boot, Spring Data JPA, Spring Security |
-| Banco | PostgreSQL, Flyway (migrações) |
-| Testes | JUnit 5, Mockito, Testcontainers |
-| Infra local | Docker Compose |
-| Documentação | OpenAPI / Swagger |
-
-## Decisões técnicas
-
-- Concorrência tratada na camada certa: a constraint do banco decide quem fica com o horário; a API traduz a violação para `409 Conflict`
-- Horários armazenados em UTC e convertidos na borda, com fuso do médico explícito na agenda
-- Cancelamento é mudança de estado com histórico, nunca exclusão física da consulta
-- Dados pessoais mínimos e nenhum dado real de paciente no repositório
+- Conflito garantido no banco (unicidade médico + horário), não só na aplicação / Conflict enforced by a database constraint, not only in app code
+- JWT com papéis (paciente, médico, admin) e autorização por dono do recurso / JWT roles with per-owner authorization
+- Agenda recorrente com exceções explícitas (feriados, folgas) / Recurring schedules with explicit exceptions
+- Cancelamento como mudança de estado com histórico, nunca exclusão / Cancellation as a state change with history, never deletion
+- Horários em UTC, convertidos na borda / Times stored in UTC, converted at the edge
 
 ## Roadmap
 
-- [ ] Modelo de domínio e migrações iniciais
-- [ ] Cadastro de médicos, especialidades e agendas
-- [ ] Agendamento com prevenção de conflito e testes de concorrência
-- [ ] Autenticação JWT e papéis
-- [ ] Cancelamento, remarcação e histórico
-- [ ] Lembretes e CI
+- [ ] Domínio e migrações / Domain model and migrations
+- [ ] Médicos, especialidades e agendas / Doctors, specialties and schedules
+- [ ] Agendamento anti-conflito + testes de concorrência / Conflict-safe booking + concurrency tests
+- [ ] JWT e papéis / JWT and roles
+- [ ] Cancelamento, remarcação e lembretes / Cancellation, rescheduling and reminders
 
-## Autor
-
-Arthur Henrique — Desenvolvedor Java Pleno · [LinkedIn](https://www.linkedin.com/in/arthur-henrique-lopes/) · [arthurhenrique.tech](https://arthurhenrique.tech/)
+Arthur Henrique — [LinkedIn](https://www.linkedin.com/in/arthur-henrique-lopes/) · [arthurhenrique.tech](https://arthurhenrique.tech/)
